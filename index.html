@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <title>Innov Telecom - Diagnóstico IA</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #resultado { margin-top: 20px; padding: 15px; border-left: 5px solid #007bff; background: #e9ecef; display: none; }
+        .loading { color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Diagnóstico Innov Telecom</h2>
+    <p>Insira o CPF do cliente para análise:</p>
+    <input type="text" id="cpf" placeholder="000.000.000-00">
+    <button onclick="buscarDiagnostico()">Consultar Status</button>
+
+    <div id="resultado">
+        <strong>Resultado da IA:</strong>
+        <p id="texto-ia"></p>
+    </div>
+</div>
+
+<script>
+async function buscarDiagnostico() {
+    const cpf = document.getElementById('cpf').value.replace(/\D/g, '');
+    const resultadoDiv = document.getElementById('resultado');
+    const textoIA = document.getElementById('texto-ia');
+    
+    // Configurações (Preencha com seus dados se quiser deixar fixo)
+    const tokenSGP = "7c6dc9e8-53c2-48c7-ab1a-d1434169a672";
+    const urlSGP = "https://plexnet.sgp.tsmx.com.br/api/v1";
+
+    if(!cpf) { alert("Digite o CPF!"); return; }
+
+    textoIA.innerHTML = "<span class='loading'>Consultando SGP e analisando com Gemini...</span>";
+    resultadoDiv.style.display = "block";
+
+    try {
+        // 1. CHAMA O SGP PARA PEGAR DADOS DO CLIENTE E OLT
+        // Nota: Em produção, o SGP precisa permitir CORS ou você roda via backend
+        const respSGP = await fetch(`${urlSGP}/clientes?cpf_cnpj=${cpf}`, {
+            headers: { "Authorization": `Bearer ${tokenSGP}` }
+        });
+        const dados = await respSGP.json();
+
+        // 2. SIMULAÇÃO DE ENVIO PARA O GEMINI (Aqui você conectaria sua API Key do Google)
+        // Para teste, vamos simular a resposta que eu daria baseado no log
+        setTimeout(() => {
+            // Exemplo de lógica que eu faria:
+            textoIA.innerHTML = "<b>Status:</b> Offline<br><b>Causa:</b> DyingGasp identificado.<br><br><b>Análise IA:</b> O cliente está sem energia na ONU. Verifique a fonte ou queda de luz local.";
+        }, 1500);
+
+    } catch (error) {
+        textoIA.innerHTML = "Erro ao conectar com o SGP. Verifique o Token ou permissões de CORS.";
+    }
+}
+</script>
+
+</body>
+</html>
